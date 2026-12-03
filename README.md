@@ -24,7 +24,7 @@ This repository contains **scripts** and the **species trait table**. Large geos
 ## Data availability
 
 **Species traits (this repository).**  
-`data/traits_95_west_conus.csv` is archived with the analysis code at Zenodo: https://doi.org/10.5281/zenodo.23401676 (release `v1.0.1`).
+`data/traits_95_west_conus.csv` is archived with the analysis code at Zenodo: https://doi.org/10.5281/zenodo.23401676 (release `v1.0.2`).
 
 **TreeMap 2016.**  
 Riley, K.L.; Grenfell, I.C.; Finney, M.A.; Shaw, J.D. 2021. TreeMap 2016: A tree-level model of the forests of the conterminous United States circa 2016. Fort Collins, CO: Forest Service Research Data Archive. https://doi.org/10.2737/RDS-2021-0074
@@ -107,5 +107,5 @@ See `DEPENDENCIES.md` and `packages.txt`.
 
 ## Zenodo (DOI for the journal)
 
-Archived release: **https://doi.org/10.5281/zenodo.23401676** (`v1.0.1`).  
+Archived release: **https://doi.org/10.5281/zenodo.23401676** (`v1.0.2`).  
 Record page: https://zenodo.org/records/23401676

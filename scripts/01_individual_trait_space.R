@@ -176,12 +176,54 @@ log_pt(
 )
 
 pam_fit <- cluster::pam(gower_dist, diss = TRUE, k = N_EMERGENT_GROUPS)
-group_ids <- as.integer(pam_fit$clustering)
+pam_ids <- as.integer(pam_fit$clustering)
+
+# Manuscript letters are NOT raw PAM index order (that order is arbitrary).
+# Locked narrative after A. balsamea resprout flip:
+#   A = self-prune, no resprout; B = both self-prune + resprout (Larix/aspen/redwood);
+#   C = resprout-dominated; D = neither self-prune nor resprout.
+manuscript_letter_for_pam <- function(pam_ids, traits_raw) {
+  ids <- sort(unique(pam_ids))
+  letter_by_id <- character(length(ids))
+  names(letter_by_id) <- as.character(ids)
+  for (id in ids) {
+    sub <- traits_raw[pam_ids == id, , drop = FALSE]
+    if (all(sub$pruning == 1) && all(sub$resprout == 0)) {
+      letter_by_id[as.character(id)] <- "A"
+    } else if (all(sub$pruning == 1) && all(sub$resprout == 1)) {
+      letter_by_id[as.character(id)] <- "B"
+    } else if (all(sub$resprout == 1)) {
+      letter_by_id[as.character(id)] <- "C"
+    } else if (all(sub$pruning == 0) && all(sub$resprout == 0)) {
+      letter_by_id[as.character(id)] <- "D"
+    } else {
+      stop(
+        "Unrecognized PAM cluster composition (id=", id, "). ",
+        "Cannot map to manuscript letters A–D."
+      )
+    }
+  }
+  if (anyDuplicated(letter_by_id) || !setequal(letter_by_id, GROUP_LABELS)) {
+    stop(
+      "Manuscript letter remap failed. Mapped: ",
+      paste(names(letter_by_id), letter_by_id, sep = "=", collapse = ", ")
+    )
+  }
+  unname(letter_by_id[as.character(pam_ids)])
+}
+
+group_labels_ms <- manuscript_letter_for_pam(pam_ids, traits_raw)
+group_ids <- match(group_labels_ms, GROUP_LABELS)
+remap_tbl <- tapply(group_labels_ms, pam_ids, function(x) unique(x))
+log_pt(
+  "PAM id → manuscript letter: ",
+  paste(sprintf("%s→%s", names(remap_tbl), unlist(remap_tbl)), collapse = ", ")
+)
 
 groups_out <- data.frame(
   scientific_name = species_names,
   emergent_group = group_ids,
-  emergent_group_label = GROUP_LABELS[group_ids],
+  emergent_group_label = group_labels_ms,
   stringsAsFactors = FALSE
 )
 write.csv(
@@ -325,13 +367,13 @@ p_means <- ggplot(summary_group, aes(Group, mean_value, fill = Group)) +
   ) +
   facet_wrap(~Trait, scales = "free_y", ncol = 1) +
   scale_fill_manual(values = GROUP_COLORS) +
-  theme_classic(base_size = 16) +
+  theme_classic(base_size = 22) +
   labs(x = NULL, y = NULL) +
   theme(
     legend.position = "none",
     strip.background = element_blank(),
-    strip.text = element_text(hjust = 0, face = "bold", size = 14),
-    axis.text = element_text(size = 13)
+    strip.text = element_text(hjust = 0, face = "bold", size = 20),
+    axis.text = element_text(size = 18)
   )
 
 ggsave(
